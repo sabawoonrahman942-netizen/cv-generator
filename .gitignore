@@ -37,3 +37,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Yerel IDE ve derleme çıktıları
+.idea/
+*.class
+CV_Output.pdf

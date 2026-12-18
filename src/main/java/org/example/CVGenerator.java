@@ -12,16 +12,13 @@ import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Text;
-import com.itextpdf.layout.properties.TextAlignment;
-import com.itextpdf.layout.properties.UnitValue;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 
 public class CVGenerator {
 
     public static void main(String[] args) {
-        String dest = "CV_Output.pdf";
+        String dest = args.length > 0 ? args[0] : "CV_Output.pdf";
 
         try {
             new CVGenerator().createPdf(dest);
@@ -41,66 +38,57 @@ public class CVGenerator {
         PdfFont bold = PdfFontFactory.createFont(StandardFonts.HELVETICA_BOLD);
         PdfFont regular = PdfFontFactory.createFont(StandardFonts.HELVETICA);
 
-        // CV Başlığı
-        Paragraph title = new Paragraph("CV")
+        // Kurgusal örnek: gerçek kişisel veriler kaynak koduna eklenmemelidir.
+        Paragraph title = new Paragraph("Sample CV")
                 .setFont(bold)
                 .setFontSize(22)
                 .setMarginBottom(5);
         document.add(title);
 
-        // Profil Fotoğrafı (Sağ üst köşe için)
-        // NOT: Kendi fotoğraf yolunuzu buraya ekleyin
-        try {
-            Image img = new Image(ImageDataFactory.create("C:\\Users\\HP\\OneDrive\\Masaüstü\\rahman.jpg"));
-            img.setFixedPosition(450, 720);
-            img.scaleToFit(90, 90);
-            document.add(img);
-        } catch (Exception e) {
-            System.out.println("Fotoğraf eklenemedi. Lütfen 'path/to/your/photo.jpg' yolunu güncelleyin.");
+        // İsteğe bağlı fotoğraf: yerel yol ortam değişkeninden okunur.
+        String photoPath = System.getenv("CV_PHOTO_PATH");
+        if (photoPath != null && !photoPath.trim().isEmpty()) {
+            try {
+                Image img = new Image(ImageDataFactory.create(photoPath));
+                img.setFixedPosition(450, 720);
+                img.scaleToFit(90, 90);
+                document.add(img);
+            } catch (Exception e) {
+                System.out.println("Optional profile photo could not be loaded.");
+            }
         }
 
-        // Personal Data Bölümü
-        addSectionTitle(document, "Personal data", bold);
-
-        addPersonalDataRow(document, "Name", "Firstname Lastname", bold, regular);
-        addPersonalDataRow(document, "Birthday", "5th January 1982 in London", bold, regular);
-        addPersonalDataRow(document, "Address", "1 Kennington Rd\nLondon, SE11 6HR", bold, regular);
-        addPersonalDataRow(document, "Phone", "+44 20 1111 1111", bold, regular);
-        addPersonalDataRow(document, "Email", "firstname@lastname.co.uk", bold, regular);
+        addSectionTitle(document, "Personal Data", bold);
+        addPersonalDataRow(document, "Name", "Sample Candidate", bold, regular);
+        addPersonalDataRow(document, "Birthday", "Not provided", bold, regular);
+        addPersonalDataRow(document, "Address", "Not provided", bold, regular);
+        addPersonalDataRow(document, "Phone", "Not provided", bold, regular);
+        addPersonalDataRow(document, "Email", "candidate@example.invalid", bold, regular);
 
         document.add(new Paragraph().setMarginBottom(3));
 
-        // Career Bölümü
-        addSectionTitle(document, "Career", bold);
-
-        addCareerEntry(document, "seit 11/2016", "Another Challenge Ltd.", "Team assistant",
-                "• Overview of key responsibilities\n• Skills, experience and achievements", bold, regular);
-
-        addCareerEntry(document, "05/2014 - 10/2016", "Second Step PLC", "Personal assistant",
-                "• Overview of key responsibilities", bold, regular);
-
-        addCareerEntry(document, "01/2012 - 02/2014", "First and One Ltd.", "Intern in marketing",
-                "• Overview of key responsibilities", bold, regular);
+        addSectionTitle(document, "Career (Sample)", bold);
+        addCareerEntry(document, "2024 - Present", "Example Organization", "Software Developer",
+                "Demonstration entry: development, testing, and documentation.", bold, regular);
+        addCareerEntry(document, "2023 - 2024", "Example Studio", "Project Intern",
+                "Demonstration entry: basic application maintenance.", bold, regular);
+        addCareerEntry(document, "2022 - 2023", "Example Team", "Project Contributor",
+                "Demonstration entry: version control and teamwork.", bold, regular);
 
         document.add(new Paragraph().setMarginBottom(3));
 
-        // Education Bölümü
-        addSectionTitle(document, "Education", bold);
-
-        addEducationEntry(document, "10/2007 - 10/2011", "London School of Economics", "BSc Management",
-                "• Emphasis in Marketing and Management", bold, regular);
-
-        addEducationEntry(document, "09/2004 - 07/2007", "Example Company Limited", "Apprenticeship as office clerk",
-                "• Scope of training, experience and achievements", bold, regular);
+        addSectionTitle(document, "Education (Sample)", bold);
+        addEducationEntry(document, "2021 - 2025", "Example University", "Software Engineering",
+                "Illustrative degree information.", bold, regular);
+        addEducationEntry(document, "2017 - 2021", "Example School", "Secondary Education",
+                "Illustrative education information.", bold, regular);
 
         document.add(new Paragraph().setMarginBottom(3));
 
-        // Skills and Interests Bölümü
-        addSectionTitle(document, "Skills and Interests", bold);
-
-        addSkillRow(document, "Language skills", "English: native speaker\nSpanish: fluent", bold, regular);
-        addSkillRow(document, "Computer skills", "Working knowledge: MS Office\nBasic knowledge: Adobe Photoshop", bold, regular);
-        addSkillRow(document, "Interests", "Reading, Sports (Football) and Running), Travelling", bold, regular);
+        addSectionTitle(document, "Skills and Interests (Sample)", bold);
+        addSkillRow(document, "Languages", "Example: English, Turkish", bold, regular);
+        addSkillRow(document, "Technical", "Example: Java, Git, SQL", bold, regular);
+        addSkillRow(document, "Interests", "Example: software development and learning", bold, regular);
 
         document.close();
     }
